@@ -82,7 +82,7 @@ function startGame() {
 
 // ── Inicia uma nova busca ────────────────────
 function startSearch() {
-  searchResult = bfs(gamegrid, agent, food);
+  searchResult = greedySearch(gamegrid, agent, food);
   currentStep  = 0;
 
   if (searchResult.path.length === 0) {
