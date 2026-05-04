@@ -14,20 +14,50 @@ let startSearchCount = 0; //A idéia aqui é não deixar um mapa sem caminho fic
 let searchResult = null;
 let currentStep  = 0;
 let pathTimer = 0;
+let paused = false;
+let stepRequested = false;
+let selectedAlgorithm = 'Greedy';
+
+// UI elements
+let playPauseBtn, stepBtn, algoSelect, statPathEl, statExpandedEl;
 
 // Fases: 'SEARCHING' | 'MOVING' | 'DONE'
 let phase = 'SEARCHING';
 
 // ── Setup ────────────────────────────────────
 function setup() {
-  const cw = floor(windowWidth  / COLS);
-  const ch = floor(windowHeight / ROWS);
-  createCanvas(COLS * cw, ROWS * ch);
+  const cellSize = floor(min(windowWidth / COLS, windowHeight / ROWS));
+  const cw = cellSize;
+  const ch = cellSize;
+  const canvas = createCanvas(COLS * cellSize, ROWS * cellSize);
+  canvas.parent('canvas-container');
 
   gamegrid = new Gamegrid(COLS, ROWS);
   agent    = new Agent();
   food     = new Food();
   renderer = new Renderer(cw, ch);
+
+  // wire up UI
+  playPauseBtn = document.getElementById('playPauseBtn');
+  stepBtn = document.getElementById('stepBtn');
+  algoSelect = document.getElementById('algoSelect');
+  
+  statPathEl = document.getElementById('statPath'); // Tamanho do melhor caminho
+  statExpandedEl = document.getElementById('statExpanded'); // Nós expandidos
+
+  playPauseBtn.addEventListener('click', () => {
+    paused = !paused;
+    playPauseBtn.textContent = paused ? 'Resume' : 'Pause';
+  });
+
+  stepBtn.addEventListener('click', () => {
+    stepRequested = true;
+  });
+
+  algoSelect.addEventListener('change', (e) => {
+    selectedAlgorithm = e.target.value;
+    startSearch();
+  });
 
   startGame();
 }
@@ -38,11 +68,16 @@ function draw() {
   renderer.drawGrid(gamegrid);
 
   if (phase === 'SEARCHING') {
+    if (!searchResult || !searchResult.steps || searchResult.steps.length === 0) return;
+
     const snap = searchResult.steps[currentStep];
     renderer.drawSearchOverlay(snap.visited, snap.frontier, snap.current);
 
     if (currentStep < searchResult.steps.length - 1) {
-      currentStep++;
+      if (!paused || stepRequested) {
+        currentStep++;
+        stepRequested = false;
+      }
     } else {
       renderer.drawPath(searchResult.path);
       pathTimer++;
@@ -82,8 +117,24 @@ function startGame() {
 
 // ── Inicia uma nova busca ────────────────────
 function startSearch() {
-  searchResult = greedySearch(gamegrid, agent, food);
+  if (selectedAlgorithm === 'BFS') {
+    searchResult = bfs(gamegrid, agent, food);
+  } else {
+    searchResult = greedySearch(gamegrid, agent, food);
+  }
   currentStep  = 0;
+
+  // update stats (path length + expanded nodes)
+  if (searchResult && searchResult.path) {
+    const pathLen = searchResult.path.length;
+    let expanded = 0;
+    if (searchResult.steps && searchResult.steps.length > 0) {
+      const lastSnap = searchResult.steps[searchResult.steps.length - 1];
+      expanded = lastSnap.visited ? lastSnap.visited.size : 0;
+    }
+    if (statPathEl) statPathEl.textContent = pathLen;
+    if (statExpandedEl) statExpandedEl.textContent = expanded;
+  }
 
   if (searchResult.path.length === 0) {
     startSearchCount++;

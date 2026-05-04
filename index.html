@@ -11,15 +11,37 @@
 
   </head>
   <body>
-    <main>
+    <main id="app">
+      <div id="canvas-container"></div>
+      <aside id="sidebar">
+        <h3>Controls</h3>
+        <div class="control-group">
+          <button id="playPauseBtn">Pause</button>
+          <button id="stepBtn">Step</button>
+        </div>
+
+        <div class="control-group">
+          <label for="algoSelect">Algorithm</label>
+          <select id="algoSelect">
+            <option value="Greedy">Greedy (GBFS)</option>
+            <option value="BFS">Breadth-first (BFS)</option>
+          </select>
+        </div>
+
+        <h3>Stats</h3>
+        <div class="stats">
+          <div>Path length: <span id="statPath">0</span></div>
+          <div>Expanded nodes: <span id="statExpanded">0</span></div>
+        </div>
+      </aside>
     </main>
     <script src="grid.js"></script>
     <script src="agent.js"></script>
     <script src="food.js"></script>
     <script src="renderer.js"></script>
     <script src="SearchBFS.js"></script>
-    <script src="sketch.js"></script>
     <script src="SearchGBFS.js"></script>
+    <script src="sketch.js"></script>
 
   </body>
 </html>
