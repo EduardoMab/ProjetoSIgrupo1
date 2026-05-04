@@ -119,6 +119,8 @@ function startGame() {
 function startSearch() {
   if (selectedAlgorithm === 'BFS') {
     searchResult = bfs(gamegrid, agent, food);
+  } else if (selectedAlgorithm === 'AStar') {
+    searchResult = aStar(gamegrid, agent, food);
   } else {
     searchResult = greedySearch(gamegrid, agent, food);
   }
