@@ -20,9 +20,10 @@ let phase = 'SEARCHING';
 
 // ── Setup ────────────────────────────────────
 function setup() {
-  const cw = floor(windowWidth  / COLS);
-  const ch = floor(windowHeight / ROWS);
-  createCanvas(COLS * cw, ROWS * ch);
+  const cellSize = floor(min(windowWidth / COLS, windowHeight / ROWS));
+  const cw = cellSize;
+  const ch = cellSize;
+  createCanvas(COLS * cellSize, ROWS * cellSize);
 
   gamegrid = new Gamegrid(COLS, ROWS);
   agent    = new Agent();
